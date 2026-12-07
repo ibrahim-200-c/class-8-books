@@ -13,23 +13,109 @@
       text-align: center;
     }
 
+    /* হেডার স্টাইল: পিসিতে মাঝখানে টাইটেল ও কোণায় ঘড়ি, মোবাইল/ট্যাবে নিচে ঘড়ি */
     header {
       background: rgba(0, 0, 0, 0.6);
-      padding: 30px 10px;
+      padding: 20px 24px;
       box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .header-center {
+      text-align: center;
     }
 
     header h1 {
-      font-size: 38px;
+      font-size: 24px;
       margin: 0;
       color: #fff;
       letter-spacing: 2px;
     }
 
     header p {
-      font-size: 16px;
+      font-size: 14px;
       margin-top: 5px;
       color: #ddd;
+    }
+
+    /* স্লিম ও কম্প্যাক্ট লাইভ ঘড়ি (পিসিতে ডান কোণায় থাকবে) */
+    .live-clock-pill {
+      position: absolute;
+      right: 24px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #162236;
+      border: 1px solid #22c55e;
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.25);
+      border-radius: 50px;
+      padding: 5px 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-dot {
+      height: 7px;
+      width: 7px;
+      background-color: #22c55e;
+      border-radius: 50%;
+      display: inline-block;
+      animation: blink 1.2s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; box-shadow: 0 0 5px #22c55e; }
+      50% { opacity: 0.3; box-shadow: none; }
+    }
+
+    .clock-time {
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+    }
+
+    .clock-ampm {
+      font-size: 9.5px;
+      background: #22c55e;
+      color: #071022;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-weight: 800;
+      margin-left: 3px;
+    }
+
+    .clock-divider {
+      color: rgba(34, 197, 94, 0.5);
+      font-size: 12px;
+    }
+
+    .clock-date {
+      color: #a7f3d0;
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+
+    /* অ্যান্ড্রয়েড ফোন ও ট্যাবের জন্য: টাইটেলের নিচে সময় ও তারিখ */
+    @media (max-width: 1024px) {
+      header {
+        flex-direction: column;
+        gap: 12px;
+        padding: 18px 12px;
+      }
+      header h1 {
+        font-size: 21px;
+      }
+      header p {
+        font-size: 13px;
+      }
+      .live-clock-pill {
+        position: static;
+        transform: none;
+      }
     }
 
     nav {
@@ -40,7 +126,7 @@
       gap: 20px;
       backdrop-filter: blur(5px);
       border-color:#22c55e;
-  box-shadow: 0 0 10px #22c55e ;
+      box-shadow: 0 0 10px #22c55e ;
     }
 
     nav a {
@@ -102,8 +188,20 @@
 <body>
 
   <header>
-    <h1>EINBRAINTON</h1>
-    <p>GAIN YOUR SUCCESS WHICH YOU DESIRE</p>
+    <div class="header-center">
+      <h1>EINBRAINTON</h1>
+      <p>GAIN YOUR SUCCESS WHICH YOU DESIRE</p>
+    </div>
+
+    <!-- লাইভ ঘড়ি ও তারিখ -->
+    <div class="live-clock-pill">
+      <span class="live-dot"></span>
+      <span class="clock-time">
+        <span id="clockTime">00:00:00</span><span class="clock-ampm" id="clockAmPm">AM</span>
+      </span>
+      <span class="clock-divider">|</span>
+      <span class="clock-date" id="clockDate">Loading...</span>
+    </div>
   </header>
 
   <nav>
@@ -162,7 +260,35 @@
     © 2025 EINBRAINTON | Designed by <a href="#">Md. Ibrahim Khalil</a>
   </footer>
 
+  <!-- লাইভ ঘড়ি চালানোর জাভাস্ক্রিপ্ট -->
+  <script>
+    function updateLiveClock() {
+      const now = new Date();
+      
+      let hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      
+      hours = hours % 12;
+      hours = hours ? hours : 12;
+      const formattedHours = String(hours).padStart(2, '0');
+      
+      document.getElementById('clockTime').textContent = `${formattedHours}:${minutes}:${seconds}`;
+      document.getElementById('clockAmPm').textContent = ampm;
+      
+      const dateOptions = { 
+        weekday: 'short', 
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric' 
+      };
+      document.getElementById('clockDate').textContent = now.toLocaleDateString('en-US', dateOptions);
+    }
+
+    updateLiveClock();
+    setInterval(updateLiveClock, 1000);
+  </script>
+
 </body>
 </html>
-
-
